@@ -91,8 +91,8 @@ def chart(report):
     )
     return f"""
     <section aria-labelledby="patching">
-      <h2 id="patching">Patching over the last {len(days)} days</h2>
-      <p class="sub">Share of servers patched within {PATCH_WINDOW_DAYS} days</p>
+      <h2 id="patching">Servers with recent updates</h2>
+      <p class="sub">Updated within the last {PATCH_WINDOW_DAYS} days</p>
       <div class="chart" id="chart" tabindex="0" role="img"
            aria-label="Share of servers patched, from {days[0].percent:.0f}% on {day(days[0].day)}
 to {days[-1].percent:.0f}% on {day(days[-1].day)}, lowest {min(d.percent for d in days):.0f}%.
