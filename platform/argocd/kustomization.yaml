@@ -4,7 +4,13 @@ namespace: argocd
 resources:
   - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
 patches:
-  # Single sign-on and notifications are not used here, so they do not run.
+  # Single sign-on, notifications and ApplicationSets are not used here, so they do not run.
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: argocd-applicationset-controller
   - patch: |-
       $patch: delete
       apiVersion: apps/v1

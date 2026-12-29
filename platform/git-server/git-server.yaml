@@ -49,9 +49,11 @@ spec:
           ports:
             - containerPort: 9418
           readinessProbe:
-            tcpSocket:
-              port: 9418
-            periodSeconds: 3
+            # A real Git request. Only opening the port makes git log an error each time.
+            exec:
+              command: [git, ls-remote, "git://127.0.0.1/gitops-demo.git"]
+            periodSeconds: 10
+            timeoutSeconds: 5
           resources:
             requests:
               cpu: 10m

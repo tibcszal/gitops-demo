@@ -7,6 +7,27 @@
     image_context: "{{ repo_root }}/app"
     image_version: "{{ app_version }}"
 
+# Asks from inside Argo CD's own pod, so it covers cluster DNS, the network and the repository.
+- name: Check that Argo CD can read the last commit
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - --kubeconfig={{ cluster_kubeconfig }}
+      - --namespace=argocd
+      - exec
+      - deployment/argocd-repo-server
+      - --container=argocd-repo-server
+      - --
+      - git
+      - ls-remote
+      - "{{ git_url }}"
+      - refs/heads/main
+  register: apps_git_check
+  until: apps_git_check is succeeded and git_server_local.stdout in apps_git_check.stdout
+  retries: 6
+  delay: 5
+  changed_when: false
+
 - name: Tell Argo CD what it may deploy
   kubernetes.core.k8s:
     template: project.yml.j2
