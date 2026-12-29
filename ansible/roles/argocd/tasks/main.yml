@@ -1,0 +1,16 @@
+---
+- name: Create the namespace
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: argocd
+
+# Some Argo CD definitions are too big for a normal apply, a server side one takes them.
+- name: Install Argo CD
+  kubernetes.core.k8s:
+    definition: "{{ lookup('kubernetes.core.kustomize', dir=repo_root ~ '/platform/argocd') }}"
+    apply: true
+    server_side_apply:
+      field_manager: ansible
+    wait: true
+    wait_timeout: 420

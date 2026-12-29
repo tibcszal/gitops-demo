@@ -1,0 +1,34 @@
+---
+repo_root: "{{ playbook_dir | dirname }}"
+
+cluster_name: gitops-demo
+cluster_node: "{{ cluster_name }}-control-plane"
+# Must match the kind release: https://github.com/kubernetes-sigs/kind/releases
+cluster_node_image: kindest/node:v1.35.5@sha256:ce977ae6d65918d0b58a5f8b5e940429c2ce42fa3a5619ec2bbc60b949c0ac95
+# Its own file, so your normal kubectl settings are never touched.
+cluster_kubeconfig: "{{ repo_root }}/.kube/config"
+
+# The cluster can never use more than this, and is not created without this much free.
+cluster_memory_mb: 3072
+cluster_required_free_mb: 4096
+
+# Open on this machine only, never on the network.
+port_argocd: 18080
+port_dev: 18081
+port_prod: 18082
+port_git: 18083
+
+app_image: ghcr.io/tibcszal/server-report
+app_version: 1.0.0
+git_server_image: gitops-demo/git-server:1
+
+# Argo CD reads this repository. The default lives inside the cluster and gets a copy of
+# your last commit, so the demo can change it freely.
+git_url: git://git-server.git-server.svc.cluster.local/gitops-demo.git
+git_push_url: "git://127.0.0.1:{{ port_git }}/gitops-demo.git"
+
+environments:
+  - name: dev
+    port: "{{ port_dev }}"
+  - name: prod
+    port: "{{ port_prod }}"

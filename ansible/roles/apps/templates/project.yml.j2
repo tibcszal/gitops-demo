@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: server-report
+  namespace: argocd
+spec:
+  description: The server report may only come from this repository and only go to these places
+  sourceRepos:
+    - "{{ git_url }}"
+  destinations:
+{% for env in environments %}
+    - server: https://kubernetes.default.svc
+      namespace: report-{{ env.name }}
+{% endfor %}
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

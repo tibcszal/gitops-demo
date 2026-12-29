@@ -1,0 +1,11 @@
+[project]
+name = "gitops-demo"
+version = "0"
+requires-python = ">=3.13"
+dependencies = ["ansible-core==2.22.1", "kubernetes==37.0.3"]
+
+[dependency-groups]
+dev = ["ansible-lint==26.11.1", "yamllint==1.38.0"]
+
+[tool.uv]
+package = false

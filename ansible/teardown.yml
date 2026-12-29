@@ -1,0 +1,15 @@
+---
+- name: Remove the GitOps demo
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: List clusters
+      ansible.builtin.command: kind get clusters
+      register: clusters
+      changed_when: false
+
+    - name: Delete the cluster
+      ansible.builtin.command:
+        argv: [kind, delete, cluster, --name, "{{ cluster_name }}", --kubeconfig, "{{ cluster_kubeconfig }}"]
+      when: cluster_name in clusters.stdout_lines
+      changed_when: true

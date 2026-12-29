@@ -1,0 +1,10 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+{% for node_port, host_port in {30080: port_argocd, 30081: port_dev, 30082: port_prod, 30083: port_git}.items() %}
+      - containerPort: {{ node_port }}
+        hostPort: {{ host_port }}
+        listenAddress: 127.0.0.1
+{% endfor %}

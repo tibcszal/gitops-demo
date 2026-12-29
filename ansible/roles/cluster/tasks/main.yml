@@ -1,0 +1,61 @@
+---
+- name: Check that the tools are installed
+  ansible.builtin.command: "{{ item }}"
+  loop:
+    - docker version
+    - kind version
+    - kubectl version --client
+    - git --version
+  changed_when: false
+
+- name: List clusters
+  ansible.builtin.command: kind get clusters
+  register: cluster_list
+  changed_when: false
+
+- name: Create the cluster
+  when: cluster_name not in cluster_list.stdout_lines
+  block:
+    - name: Check that there is enough free memory
+      ansible.builtin.assert:
+        that: ansible_facts.memory_mb.nocache.free >= cluster_required_free_mb
+        fail_msg: >-
+          Only {{ ansible_facts.memory_mb.nocache.free }} MB of memory is free,
+          the demo wants {{ cluster_required_free_mb }} MB.
+
+    - name: Create the folder for the cluster login
+      ansible.builtin.file:
+        path: "{{ cluster_kubeconfig | dirname }}"
+        state: directory
+        mode: "0700"
+
+    - name: Create the kind cluster
+      ansible.builtin.command:
+        argv:
+          - kind
+          - create
+          - cluster
+          - --name={{ cluster_name }}
+          - --image={{ cluster_node_image }}
+          - --kubeconfig={{ cluster_kubeconfig }}
+          - --config=-
+          - --wait=180s
+        stdin: "{{ lookup('ansible.builtin.template', 'kind.yml.j2') }}"
+      changed_when: true
+
+- name: Read the memory limit
+  ansible.builtin.command:
+    argv: [docker, inspect, --format, "{% raw %}{{ .HostConfig.Memory }}{% endraw %}", "{{ cluster_node }}"]
+  register: cluster_memory
+  changed_when: false
+
+- name: Limit the memory of the cluster
+  ansible.builtin.command:
+    argv:
+      - docker
+      - update
+      - --memory={{ cluster_memory_mb }}m
+      - --memory-swap={{ cluster_memory_mb }}m
+      - "{{ cluster_node }}"
+  when: cluster_memory.stdout | int != cluster_memory_mb * 1024 * 1024
+  changed_when: true

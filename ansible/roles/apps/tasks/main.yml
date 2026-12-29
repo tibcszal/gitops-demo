@@ -1,0 +1,51 @@
+---
+- name: Prepare the app image
+  ansible.builtin.include_role:
+    name: image
+  vars:
+    image_name: "{{ app_image }}:{{ app_version }}"
+    image_context: "{{ repo_root }}/app"
+    image_version: "{{ app_version }}"
+
+- name: Tell Argo CD what it may deploy
+  kubernetes.core.k8s:
+    template: project.yml.j2
+
+- name: Tell Argo CD to deploy each environment
+  kubernetes.core.k8s:
+    template: application.yml.j2
+  loop: "{{ environments }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Wait until each environment runs what Git says
+  kubernetes.core.k8s_info:
+    api_version: argoproj.io/v1alpha1
+    kind: Application
+    namespace: argocd
+    name: report-{{ item.name }}
+  register: apps_status
+  until:
+    - apps_status.resources[0].status.sync.status | default('') == 'Synced'
+    - apps_status.resources[0].status.health.status | default('') == 'Healthy'
+  retries: 60
+  delay: 5
+  loop: "{{ environments }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Open the page of each environment
+  ansible.builtin.uri:
+    url: http://127.0.0.1:{{ item.port }}/readyz
+  retries: 10
+  delay: 3
+  loop: "{{ environments }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Show the addresses
+  ansible.builtin.debug:
+    msg:
+      - "Argo CD: http://127.0.0.1:{{ port_argocd }}"
+      - "dev:     http://127.0.0.1:{{ port_dev }}"
+      - "prod:    http://127.0.0.1:{{ port_prod }}"

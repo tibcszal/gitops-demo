@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: report-{{ item.name }}
+  namespace: argocd
+spec:
+  project: server-report
+  source:
+    repoURL: "{{ git_url }}"
+    targetRevision: main
+    path: deploy/overlays/{{ item.name }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: report-{{ item.name }}
+  syncPolicy:
+    automated:
+      prune: true     # deleted in Git means deleted here
+      selfHeal: true  # manual changes are undone
+    managedNamespaceMetadata:
+      labels:
+        # Kubernetes refuses pods that ask for more rights than they need.
+        pod-security.kubernetes.io/enforce: restricted
+    syncOptions:
+      - CreateNamespace=true

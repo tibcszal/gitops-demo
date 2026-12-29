@@ -1,0 +1,13 @@
+---
+- name: Build the GitOps demo
+  hosts: all
+  gather_facts: true
+  gather_subset: [min, hardware]
+  module_defaults:
+    group/kubernetes.core.k8s:
+      kubeconfig: "{{ cluster_kubeconfig }}"
+  roles:
+    - role: cluster
+    - role: git_server
+    - role: argocd
+    - role: apps
