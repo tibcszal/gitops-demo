@@ -8,6 +8,10 @@ cluster_node_image: kindest/node:v1.35.5@sha256:ce977ae6d65918d0b58a5f8b5e940429
 # Its own file, so your normal kubectl settings are never touched.
 cluster_kubeconfig: "{{ repo_root }}/.kube/config"
 
+# To upgrade, change both. The checksum makes sure the file is the one that was tested.
+argocd_version: v3.6.7
+argocd_checksum: sha256:d66136c93d0bb5af563e5dc784dfdf1276e13a2e2dbcd559454c84ebebcfbb04
+
 # The cluster can never use more than this, and is not created without this much free.
 cluster_memory_mb: 3072
 cluster_required_free_mb: 4096
