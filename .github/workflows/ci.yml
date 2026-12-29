@@ -112,4 +112,5 @@ jobs:
         run: |
           export KUBECONFIG=.kube/config
           kubectl get pods -A
+          kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -30
           kubectl -n argocd get applications -o yaml | tail -80

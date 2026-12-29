@@ -3,6 +3,11 @@ kind: Kustomization
 namespace: argocd
 resources:
   - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
+images:
+  # The same image from Docker Hub. Amazon's registry limits downloads per address, and
+  # GitHub's runners share theirs, so it often refused them.
+  - name: public.ecr.aws/docker/library/redis
+    newName: docker.io/library/redis
 patches:
   # Single sign-on, notifications and ApplicationSets are not used here, so they do not run.
   - patch: |-
