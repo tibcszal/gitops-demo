@@ -5,7 +5,7 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/tibcszal/server-report
-    newTag: 1.0.0
+    newTag: 1.1.0
 patches:
   - target:
       kind: Deployment
