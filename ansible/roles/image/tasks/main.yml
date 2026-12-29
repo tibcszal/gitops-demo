@@ -3,12 +3,13 @@
 # Needs image_name, image_context and, if wanted, image_version.
 - name: Look for the image in the cluster ({{ image_name }})
   ansible.builtin.command:
-    argv: [docker, exec, "{{ cluster_node }}", crictl, images, --quiet, "{{ image_name }}"]
+    argv: [docker, exec, "{{ cluster_node }}", crictl, inspecti, --quiet, "{{ image_name }}"]
   register: image_loaded
   changed_when: false
+  failed_when: image_loaded.rc not in [0, 1]
 
 - name: Build and load the image ({{ image_name }})
-  when: image_loaded.stdout | length == 0
+  when: image_loaded.rc != 0
   block:
     - name: Build it
       ansible.builtin.command:
