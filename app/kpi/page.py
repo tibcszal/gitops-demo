@@ -42,7 +42,7 @@ def figures(report):
         incident_note = "Nothing waiting"
     return f"""
     <dl class="figures">{figure(
-        "Servers patched",
+        "Servers up to date",
         f"{report.patched_count} of {len(report.servers)}",
         f"{report.patched_percent:.0f}%, target {PATCH_TARGET_PERCENT}%",
         report.patched_percent >= PATCH_TARGET_PERCENT,
