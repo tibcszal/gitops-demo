@@ -5,6 +5,17 @@
     kind: Namespace
     name: argocd
 
+- name: Download the Argo CD files
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_version }}/manifests/install.yaml
+    dest: "{{ repo_root }}/platform/argocd/install.yaml"
+    checksum: "{{ argocd_checksum }}"
+    mode: "0644"
+  register: argocd_download
+  until: argocd_download is succeeded
+  retries: 5
+  delay: 10
+
 # Some Argo CD definitions are too big for a normal apply, a server side one takes them.
 - name: Install Argo CD
   kubernetes.core.k8s:

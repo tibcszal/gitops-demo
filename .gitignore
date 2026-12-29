@@ -4,3 +4,4 @@ __pycache__/
 .collections/
 .kube/
 .ansible/
+/platform/argocd/install.yaml
