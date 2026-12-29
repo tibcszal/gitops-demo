@@ -1,0 +1,17 @@
+server,role,os,last_patched,downtime_minutes
+web-01,Web,Ubuntu 24.04,2026-12-19,4
+web-02,Web,Ubuntu 24.04,2026-12-19,3
+web-03,Web,Ubuntu 24.04,2026-12-18,6
+api-01,Application,Ubuntu 24.04,2026-12-17,12
+api-02,Application,Ubuntu 24.04,2026-12-17,9
+api-03,Application,Ubuntu 22.04,2026-11-25,47
+db-01,Database,RHEL 9.6,2026-12-15,0
+db-02,Database,RHEL 9.6,2026-12-14,0
+cache-01,Cache,Ubuntu 24.04,2026-12-18,2
+queue-01,Messaging,RHEL 9.6,2026-12-12,18
+files-01,Storage,RHEL 8.10,2026-11-19,131
+backup-01,Backup,RHEL 9.6,2026-12-13,0
+mon-01,Monitoring,Ubuntu 24.04,2026-12-20,5
+ci-01,Build,Ubuntu 24.04,2026-12-20,22
+dns-01,Network,Debian 12,2026-12-16,0
+dns-02,Network,Debian 12,2026-12-16,0

@@ -1,0 +1,4 @@
+id,server,priority,opened,summary
+INC-2041,files-01,P2,2026-12-24,Storage volume above 90% full
+INC-2047,api-03,P3,2026-12-27,Service restarts after memory limit reached
+INC-2048,ci-01,P4,2026-12-28,Build queue slower than usual
