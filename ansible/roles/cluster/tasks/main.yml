@@ -5,7 +5,6 @@
     - docker version
     - kind version
     - kubectl version --client
-    - git --version
   changed_when: false
 
 - name: List clusters

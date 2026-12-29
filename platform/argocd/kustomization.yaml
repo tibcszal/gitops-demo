@@ -23,14 +23,14 @@ patches:
       kind: Deployment
       metadata:
         name: argocd-notifications-controller
-  # Look for new commits every 15 seconds instead of every few minutes.
+  # Look for new commits every 30 seconds instead of every few minutes.
   - patch: |-
       apiVersion: v1
       kind: ConfigMap
       metadata:
         name: argocd-cm
       data:
-        timeout.reconciliation: 15s
+        timeout.reconciliation: 30s
         timeout.reconciliation.jitter: 0s
   # Plain HTTP is fine here: the port is only open on the machine itself.
   - patch: |-

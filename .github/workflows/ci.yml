@@ -1,0 +1,115 @@
+name: ci
+
+on:  # yamllint disable-line rule:truthy
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  KUBECONFORM: ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
+  IMAGE: ghcr.io/tibcszal/server-report
+  # The branch with this change, so everything below tests the change itself.
+  BRANCH: ${{ github.head_ref || github.ref_name }}
+
+defaults:
+  run:
+    shell: bash  # stops when any part of a pipe fails
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Secret scan
+        run: docker run --rm -v "$PWD:/repo" "$GITLEAKS" git --no-banner /repo
+      - name: Lint
+        run: make lint && shellcheck scripts/prove.sh
+      - name: App tests, inside the image
+        run: docker build --target test app
+      - name: Release rule tests
+        run: cd scripts && python3 -m unittest
+      - name: Release rules
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check_release.py "origin/$GITHUB_BASE_REF"
+      - name: Kubernetes files
+        run: |
+          for env in dev prod; do
+            kubectl kustomize "deploy/overlays/$env" |
+              docker run --rm -i "$KUBECONFORM" -strict -summary -kubernetes-version 1.35.0
+          done
+
+  # Publishes the version that dev asks for. In a pull request that is before the merge,
+  # so the image is there when Argo CD wants it.
+  image:
+    needs: checks
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Log in
+        run: echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and publish
+        run: |
+          version="$(sed -n 's/.*newTag: //p' deploy/overlays/dev/kustomization.yaml)"
+          if docker manifest inspect "$IMAGE:$version" >/dev/null 2>&1; then
+            # Released versions never change. The release rules make sure that a changed
+            # app has a new version, so only an unmerged one can be published again.
+            if [ "$GITHUB_EVENT_NAME" = push ] ||
+              git diff --quiet "origin/$GITHUB_BASE_REF...HEAD" -- app/kpi app/Dockerfile; then
+              echo "$version is already published"
+              exit 0
+            fi
+          fi
+          docker build --build-arg "VERSION=$version" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --tag "$IMAGE:$version" app
+          docker push "$IMAGE:$version"
+
+  # Builds the whole platform from nothing and runs the five proofs.
+  proofs:
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write  # the proofs push to a temporary branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ env.BRANCH }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Install kind
+        run: |
+          curl -fsSLo kind https://github.com/kubernetes-sigs/kind/releases/download/v0.32.0/kind-linux-amd64
+          echo "50030de23cf40a18505f20426f6a8506bedf13c6e509244bd1fa9463721b0f54  kind" | sha256sum --check
+          sudo install kind /usr/local/bin/kind && rm kind
+      - name: Build the platform
+        run: make up ARGS="-e git_revision=$BRANCH"
+      - name: Build it again, which must change nothing
+        run: make up ARGS="-e git_revision=$BRANCH" | tee again.log && grep -q "changed=0 " again.log
+      - name: Five proofs
+        run: make prove
+      - name: Show what went wrong
+        if: failure()
+        run: |
+          export KUBECONFIG=.kube/config
+          kubectl get pods -A
+          kubectl -n argocd get applications -o yaml | tail -80

@@ -16,16 +16,10 @@ cluster_required_free_mb: 4096
 port_argocd: 18080
 port_dev: 18081
 port_prod: 18082
-port_git: 18083
 
-app_image: ghcr.io/tibcszal/server-report
-app_version: 1.0.0
-git_server_image: gitops-demo/git-server:1
-
-# Argo CD reads this repository. The default lives inside the cluster and gets a copy of
-# your last commit, so the demo can change it freely.
-git_url: git://git-server.git-server.svc.cluster.local/gitops-demo.git
-git_push_url: "git://127.0.0.1:{{ port_git }}/gitops-demo.git"
+# What Argo CD deploys: this branch of this repository.
+git_url: https://github.com/tibcszal/gitops-demo.git
+git_revision: main
 
 environments:
   - name: dev

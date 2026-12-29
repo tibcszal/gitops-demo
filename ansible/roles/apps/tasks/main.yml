@@ -1,14 +1,6 @@
 ---
-- name: Prepare the app image
-  ansible.builtin.include_role:
-    name: image
-  vars:
-    image_name: "{{ app_image }}:{{ app_version }}"
-    image_context: "{{ repo_root }}/app"
-    image_version: "{{ app_version }}"
-
 # Asks from inside Argo CD's own pod, so it covers cluster DNS, the network and the repository.
-- name: Check that Argo CD can read the last commit
+- name: Check that Argo CD can reach the repository
   ansible.builtin.command:
     argv:
       - kubectl
@@ -20,13 +12,18 @@
       - --
       - git
       - ls-remote
+      - --exit-code
       - "{{ git_url }}"
-      - refs/heads/main
+      - refs/heads/{{ git_revision }}
   register: apps_git_check
-  until: apps_git_check is succeeded and git_server_local.stdout in apps_git_check.stdout
+  until: apps_git_check is succeeded
   retries: 6
   delay: 5
   changed_when: false
+
+- name: Register the repository
+  kubernetes.core.k8s:
+    template: repository.yml.j2
 
 - name: Tell Argo CD what it may deploy
   kubernetes.core.k8s:

@@ -8,6 +8,5 @@
       kubeconfig: "{{ cluster_kubeconfig }}"
   roles:
     - role: cluster
-    - role: git_server
     - role: argocd
     - role: apps
