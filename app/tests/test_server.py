@@ -39,7 +39,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(res.status, 200)
         self.assertIn('class="env env-dev">dev<', body)
         self.assertIn("1.2.3", body)
-        self.assertIn("Sample data, not real servers.", body)
+        self.assertIn("Sample data.</p>", body)
 
     def test_settings_are_escaped(self):
         with mock.patch.dict(os.environ, {"APP_VERSION": "<script>x</script>"}):

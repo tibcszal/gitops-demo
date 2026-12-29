@@ -6,7 +6,8 @@ from html import escape
 
 from .report import PATCH_TARGET_PERCENT, PATCH_WINDOW_DAYS, UPTIME_TARGET_PERCENT
 
-CHART_MIN, CHART_MAX = 50, 100
+CHART_MIN, CHART_MAX = 0, 100
+CHART_TICKS = (0, 25, 50, 75, 100)
 
 
 def day(d):
@@ -68,11 +69,11 @@ def chart(report):
     target_y = chart_y(PATCH_TARGET_PERCENT)
 
     ticks = "".join(
-        f'<span class="ytick" style="top:{chart_y(t):.2f}%">{t}%</span>' for t in (50, 75, 100)
+        f'<span class="ytick" style="top:{chart_y(t):.2f}%">{t}%</span>' for t in CHART_TICKS
     )
     grid = "".join(
         f'<line class="grid" x1="0" x2="100" y1="{chart_y(t):.2f}" y2="{chart_y(t):.2f}"/>'
-        for t in (50, 75, 100)
+        for t in CHART_TICKS
     )
     dates = "".join(
         f'<span class="xtick" style="left:{i * step:.2f}%">{day(days[i].day)}</span>'
@@ -185,7 +186,7 @@ def render(report, environment, version):
   <header>
     <div>
       <h1>Server report</h1>
-      <p>{period}. Sample data, not real servers.</p>
+      <p>{period}. Sample data.</p>
     </div>
     <p class="release"><span class="env env-{escape(environment)}">{escape(environment)}</span>
       {escape(version)}</p>
