@@ -94,7 +94,7 @@ def chart(report):
       <h2 id="patching">Servers with recent updates</h2>
       <p class="sub">Updated within the last {PATCH_WINDOW_DAYS} days</p>
       <div class="chart" id="chart" tabindex="0" role="img"
-           aria-label="Share of servers patched, from {days[0].percent:.0f}% on {day(days[0].day)}
+           aria-label="Share of servers up to date, from {days[0].percent:.0f}% on {day(days[0].day)}
 to {days[-1].percent:.0f}% on {day(days[-1].day)}, lowest {min(d.percent for d in days):.0f}%.
 Use the arrow keys to read single days.">
         <div class="plot">
